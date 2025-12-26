@@ -1,0 +1,129 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\geometry{margin=2.2cm}
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+
+\title{Rapport TP3 -- S\'ecurisation d'une application E-Learning avec OAuth2 / OpenID Connect}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Introduction}
+Ce rapport pr\'esente la mise en place d'une authentification moderne bas\'ee sur OAuth2 et OpenID Connect dans une architecture compos\'ee de Keycloak (serveur d'identit\'e), React (frontend) et Spring Boot (backend).
+
+\section*{Objectif du TP}
+Mettre en place une authentification moderne bas\'ee sur OAuth2 + OIDC dans une architecture compos\'ee d'un serveur d'identit\'e (Keycloak), d'un backend API (Spring Boot) et d'un frontend SPA (React), afin de s\'ecuriser une plateforme E-Learning o\`u:
+\begin{itemize}
+  \item \textbf{STUDENT} peut consulter les cours,
+  \item \textbf{ADMIN} peut g\'erer les cours.
+\end{itemize}
+
+\section{Architecture (Keycloak \texorpdfstring{$\leftrightarrow$}{<->} React \texorpdfstring{$\leftrightarrow$}{<->} Spring Boot)}
+Le sch\'ema illustre les interactions entre le client React, Keycloak et l'API Spring Boot.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{images/architecture.png}
+  \caption{Architecture g\'en\'erale (Keycloak, React, Spring Boot).}
+\end{figure}
+
+\section{Configuration du serveur d'identit\'e (Keycloak)}
+\textbf{Etapes principales:}
+\begin{enumerate}
+  \item Lancer Keycloak via Docker.
+  \item Cr\'eer le realm \texttt{elearning-realm}.
+  \item Cr\'eer le client \texttt{react-client} (Public, Standard Flow, Redirect URI).
+  \item D\'efinir les r\^oles \texttt{ROLE\_STUDENT} et \texttt{ROLE\_ADMIN}.
+  \item Cr\'eer les utilisateurs \texttt{user1} et \texttt{admin1} et affecter les r\^oles.
+  \item V\'erifier \texttt{/protocol/openid-connect/userinfo}.
+\end{enumerate}
+
+Userinfo verification for user1.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{images/endpoint-verification-part1_user1.png}
+  \caption{Userinfo -- utilisateur \texttt{user1}.}
+\end{figure}
+
+Userinfo verification for admin1.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{images/endpoint-verification-part1_admin1.png}
+  \caption{Userinfo -- utilisateur \texttt{admin1}.}
+\end{figure}
+
+\section{S\'ecurisation du backend Spring Boot}
+Le backend est configur\'e en \textit{Resource Server} et valide les JWT \'emis par Keycloak.
+
+\textbf{Endpoints:}
+\begin{itemize}
+  \item \texttt{GET /courses} : STUDENT + ADMIN
+  \item \texttt{POST /courses} : ADMIN
+  \item \texttt{GET /me} : claims du token
+\end{itemize}
+
+Token retrieval (student) via Postman.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{images/get_token_student_postman_part2.png}
+  \caption{Obtention du token (STUDENT).}
+\end{figure}
+
+GET courses as student.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{images/get_courses_student_part2.png}
+  \caption{Lecture des cours (STUDENT).}
+\end{figure}
+
+POST courses as student (forbidden).
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{images/post_courses_student_fails_part2.png}
+  \caption{Ajout de cours interdit pour STUDENT (403).}
+\end{figure}
+
+POST courses as admin (allowed).
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{images/post_courses_student_success_part2.png}
+  \caption{Ajout de cours autoris\'e pour ADMIN.}
+\end{figure}
+
+\section{Int\'egration du frontend React avec Keycloak}
+Le frontend utilise \texttt{keycloak-js} pour l'authentification OIDC, r\'ecup\`ere le profil via \texttt{/userinfo} et les r\^oles via \texttt{/me}. L'interface s'adapte selon le r\^ole (ADMIN vs STUDENT).
+
+Frontend access request screen.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{images/frontend-request-access-part3.png}
+  \caption{Demande d'acc\`es au frontend.}
+\end{figure}
+
+Student UI view.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{images/user1-interface-part3.png}
+  \caption{Interface STUDENT (lecture seule).}
+\end{figure}
+
+Admin UI view.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{images/admin-interface-part3.png}
+  \caption{Interface ADMIN (gestion des cours).}
+\end{figure}
+
+\section*{Conclusion}
+Ce TP a permis de mettre en place une cha\^\i ne de s\'ecurit\'e compl\`ete et moderne pour une application E-Learning. Keycloak centralise l'identit\'e et les r\^oles, Spring Boot prot\`ege les ressources via la validation des JWT, et React consomme l'API en respectant les r\^oles. L'architecture obtenue est s\'ecuris\'ee, coh\'erente et extensible.
+
+\end{document}

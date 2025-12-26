@@ -8,6 +8,60 @@ Architecture diagram.
 
 ---
 
+## Integration du frontend React avec Keycloak
+
+Frontend: `frontend/`
+
+1) Installer Keycloak JS
+
+```bash
+cd frontend
+npm install
+npm install keycloak-js
+```
+
+2) Config Keycloak
+
+`frontend/src/keycloak.js`
+
+```js
+url: "http://localhost:8080",
+realm: "elearning-realm",
+clientId: "react-client"
+```
+
+3) Authentification OIDC
+   - `login-required`
+   - PKCE active
+   - Refresh token automatique
+
+4) Recuperer:
+   - Profil via `/userinfo`
+   - Roles via `/me`
+
+5) Proteger l'UI:
+   - Admin: creation / edition / suppression
+   - Student: lecture seule
+
+Lancer le front:
+
+```bash
+cd frontend
+npm run dev
+```
+
+Frontend access request screen.
+
+![Frontend access request](images/frontend-request-access-part3.png)
+
+Student UI view.
+
+![UI student](images/user1-interface-part3.png)
+
+Admin UI view.
+
+![UI admin](images/admin-interface-part3.png)
+
 ## Configuration du serveur d'identite (Keycloak)
 
 1) Lancer Keycloak avec Docker
